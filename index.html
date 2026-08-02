@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - HACKED BY WHANX708</title>
+    <!-- Memuat Supabase Client via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 13px; }
+        th { background: #007bff; color: white; }
+        img { width: 90px; border-radius: 6px; border: 1px solid #ccc; cursor: pointer; transition: 0.2s; }
+        img:hover { transform: scale(1.05); }
+        button { background: #007bff; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        .badge-green { color: green; font-weight: bold; }
+        .badge-red { color: red; font-weight: bold; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-flex">
+            <div>
+                <h2>Dashboard Admin - hacked by diwanz😈🇦🇱</h2>
+                <p style="margin: 5px 0; color: #666; font-size: 14px;">Data masuk otomatis dari halaman user. Tidak perlu standby 24 jam.</p>
+            </div>
+            <button onclick="loadData()">🔄 Muat Ulang Data</button>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Foto Wajah</th>
+                    <th>Status Validasi</th>
+                    <th>Alamat IP & Operator</th>
+                    <th>Perangkat</th>
+                </tr>
+            </thead>
+            <tbody id="log-table">
+                <tr><td colspan="5" style="text-align: center;">Memuat data dari database...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // ==========================================
+        // MASUKKAN KREDENSIAL SUPABASE YANG SAMA DI SINI
+        // ==========================================
+        const SUPABASE_URL = 'GANTI_DENGAN_URL_SUPABASE_KAMU';
+        const SUPABASE_ANON_KEY = 'GANTI_DENGAN_ANON_KEY_SUPABASE_KAMU';
+        
+        let supabase = null;
+        if (SUPABASE_URL !== 'GANTI_DENGAN_URL_SUPABASE_KAMU') {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        async function loadData() {
+            if (!supabase) {
+                alert("PENTING: Anda belum memasukkan URL dan API Key Supabase di dalam file admin.html!");
+                return;
+            }
+
+            const tbody = document.getElementById('log-table');
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center;">Memuat data terbaru...</td></tr>`;
+
+            // Ambil data dari tabel verifikasi_log berurutan dari yang paling baru
+            const { data, error } = await supabase
+                .from('verifikasi_log')
+                .select('*')
+                .order('waktu', { ascending: false });
+
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: red;">Gagal memuat data: ${error.message}</td></tr>`;
+                return;
+            }
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #666;">Belum ada data verifikasi yang masuk.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            data.forEach(row => {
+                let statusBadge = row.status_bot === "TERDETEKSI BOT" 
+                    ? `<span class="badge-red">${row.status_bot}</span>` 
+                    : `<span class="badge-green">${row.status_bot || 'Lolos'}</span>`;
+
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(row.waktu).toLocaleString()}</td>
+                    <td><img src="${row.foto}" alt="Foto Wajah" title="Klik untuk memperbesar" onclick="window.open('${row.foto}')"></td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        IP: <b>${row.ip}</b><br>
+                        ISP: <span style="color: blue;">${row.isp}</span>
+                    </td>
+                    <td style="font-size: 11px; word-break: break-all; color: #444;">${row.device}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Jalankan otomatis saat halaman dibuka
+        window.onload = loadData;
+    </script>
+</body>
+</html>
